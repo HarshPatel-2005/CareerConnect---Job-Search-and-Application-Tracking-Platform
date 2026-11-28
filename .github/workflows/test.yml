@@ -1,4 +1,4 @@
-name: Run Tests
+name: Run Tests & Static Analysis
 
 on:
   push:
@@ -7,6 +7,37 @@ on:
     branches: [main, development]
 
 jobs:
+  lint:
+    name: Run ESLint Static Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate ESLint HTML report
+        run: npm run lint:report || true
+
+      - name: Upload ESLint report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-report
+          path: eslint-report.html
+
+      - name: Enforce ESLint check
+        run: npm run lint
+      
+
   test:
     name: Run Jest Tests
     runs-on: ubuntu-latest
