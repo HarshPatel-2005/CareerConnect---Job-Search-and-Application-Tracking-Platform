@@ -194,7 +194,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error('Error fetching AI feedback:', error);
             feedbackProcessing.classList.add('hidden');
             feedbackContent.classList.remove('hidden');
-            feedbackMessage.textContent = 'Error fetching AI feedback. Please try again later.';
         }
     });
 

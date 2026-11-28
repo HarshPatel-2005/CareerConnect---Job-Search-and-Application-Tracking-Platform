@@ -18,6 +18,8 @@ export default defineConfig([
       globals: {
         ...globals.browser,
         module: "readonly",
+        CareerConnect: "readonly",
+        calculateApplicationAnalytics: "readonly",
       },
     },
   },
