@@ -16,8 +16,7 @@ function normalizeCode(code) {
 
 /* ---------------------------------------------------------------
    Middleware: works out who is asking and whether they own the company.
-   Reads the database every time, so a kicked recruiter loses access
-   immediately. Sets req.team = { userId, companyId, ownerId, isOwner }
+   Sets req.team = { userId, companyId, ownerId, isOwner }
    --------------------------------------------------------------- */
 async function loadTeamContext(req, res, next) {
     try {
@@ -59,22 +58,6 @@ async function getTeam(req, res, next) {
         const members = rows.map(u => ({ id: u.id, full_name: u.full_name, email: u.email, is_owner: u.id === ownerId }));
         members.sort((a, b) => Number(b.is_owner) - Number(a.is_owner));
         res.json({ isOwner, members });
-    } catch (error) { next(error); }
-}
-
-/* DELETE /api/recruiter/team/:userId (owner only) -> remove a recruiter from the company */
-async function kickMember(req, res, next) {
-    try {
-        const targetId = Number(req.params.userId);
-        if (targetId === req.team.userId) {
-            return res.status(400).json({ error: 'You cannot remove yourself from your own company.' });
-        }
-        const [result] = await db.query(
-            "UPDATE users SET company_id = NULL WHERE id = ? AND company_id = ? AND role = 'recruiter'",
-            [targetId, req.team.companyId]
-        );
-        if (result.affectedRows === 0) return res.status(404).json({ error: 'Recruiter not found in your company.' });
-        res.json({ ok: true });
     } catch (error) { next(error); }
 }
 
@@ -150,7 +133,7 @@ async function findCompanyByInviteCode(conn, rawCode) {
 
 module.exports = {
     loadTeamContext, requireOwner,
-    getTeam, kickMember,
+    getTeam,
     getInviteCode, setInviteCode, regenerateInviteCode,
     findCompanyByInviteCode
 };

@@ -9,7 +9,6 @@ router.use('/team', authenticateToken, invite.loadTeamContext);
 router.use('/invite-code', authenticateToken, invite.loadTeamContext, invite.requireOwner);
 
 router.get('/team', invite.getTeam);                                    // any recruiter in the company
-router.delete('/team/:userId', invite.requireOwner, invite.kickMember); // owner only
 
 router.get('/invite-code', invite.getInviteCode);                       // owner only
 router.put('/invite-code', invite.setInviteCode);                       // owner only

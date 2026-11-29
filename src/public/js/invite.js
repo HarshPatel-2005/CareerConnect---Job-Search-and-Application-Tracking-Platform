@@ -2,7 +2,6 @@
    INVITE PAGE – JAVASCRIPT
    1. Loads the team (CEO first, then a gap, then the other recruiters)
    2. Owner only: reveal / copy / change the company's invite code
-   3. Owner only: kick a recruiter out of the company
    ===================================================================== */
 
 const teamBox     = document.getElementById('team');
@@ -43,7 +42,7 @@ async function api(url, options = {}) {
 
 /* ---------------- TEAM ---------------- */
 
-function memberCard(member, isOwnerViewing) {
+function memberCard(member) {
     const card = document.createElement('article');
     card.className = 'member';
     card.innerHTML =
@@ -52,16 +51,6 @@ function memberCard(member, isOwnerViewing) {
                 (member.is_owner ? '<span class="ceo-badge">CEO</span>' : '') + '</h2>' +
             '<p class="member-email">' + escapeHTML(member.email) + '</p>' +
         '</div>';
-
-    // Only the owner sees Kick, and never on their own card
-    if (isOwnerViewing && !member.is_owner) {
-        const kick = document.createElement('button');
-        kick.type = 'button';
-        kick.className = 'btn-small btn-danger';
-        kick.textContent = 'Kick';
-        kick.addEventListener('click', () => kickMember(member, kick));
-        card.appendChild(kick);
-    }
     return card;
 }
 
@@ -74,7 +63,7 @@ async function loadTeam() {
         const ceo    = data.members.filter(m => m.is_owner);
         const others = data.members.filter(m => !m.is_owner);
 
-        ceo.forEach(m => teamBox.appendChild(memberCard(m, data.isOwner)));
+        ceo.forEach(m => teamBox.appendChild(memberCard(m)));
 
         const gap = document.createElement('div');
         gap.className = 'team-gap';
@@ -89,25 +78,12 @@ async function loadTeam() {
                 : 'No other recruiters yet.';
             teamBox.appendChild(empty);
         } else {
-            others.forEach(m => teamBox.appendChild(memberCard(m, data.isOwner)));
+            others.forEach(m => teamBox.appendChild(memberCard(m)));
         }
 
         invitePanel.hidden = !data.isOwner;   // owner-only part of the page
     } catch (error) {
         say(error.message);
-    }
-}
-
-async function kickMember(member, button) {
-    if (!window.confirm('Remove ' + member.full_name + ' from your company? They will lose access to its jobs and candidates.')) return;
-    button.disabled = true;
-    try {
-        await api('/api/recruiter/team/' + member.id, { method: 'DELETE' });
-        say(member.full_name + ' was removed from your company.');
-        loadTeam();
-    } catch (error) {
-        say(error.message);
-        button.disabled = false;
     }
 }
 
