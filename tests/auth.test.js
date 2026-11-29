@@ -12,7 +12,7 @@ const db = require('../src/config/db');
 
 describe('POST /api/auth/register', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        db.query.mockReset(); // clears call history AND any unused mockResolvedValueOnce answers
     });
 
     // ======= General & Job Seeker Tests =======
@@ -78,6 +78,7 @@ describe('POST /api/auth/register', () => {
         db.query.mockResolvedValueOnce([[]]);               // Company name check
         db.query.mockResolvedValueOnce([{ insertId: 10 }]); // Insert into company
         db.query.mockResolvedValueOnce([{ insertId: 2 }]);  // Insert into users
+        db.query.mockResolvedValueOnce([{ affectedRows: 1 }]); // Set company owner_id
 
         const res = await request(app)
             .post('/api/auth/register')
@@ -122,10 +123,9 @@ describe('POST /api/auth/register', () => {
 
     // ======= Recruiter Tests (Join Company) =======
     it('should register a Recruiter joining via invite code and issue JWT with company id (201 Created)', async () => {
-        db.query.mockResolvedValueOnce([[]]);                   // Email check (empty)
-        db.query.mockResolvedValueOnce([[{ company_id: 10 }]]); // Invite code is valid
-        db.query.mockResolvedValueOnce([{ insertId: 3 }]);      // Insert user
-        db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);  // Update invite to is_used = TRUE
+        db.query.mockResolvedValueOnce([[]]);               // Email check (empty)
+        db.query.mockResolvedValueOnce([[{ id: 10 }]]);     // Invite lookup: SELECT id FROM companies WHERE invite_code = ?
+        db.query.mockResolvedValueOnce([{ insertId: 3 }]);  // Insert user
 
         const res = await request(app)
             .post('/api/auth/register')
@@ -150,9 +150,9 @@ describe('POST /api/auth/register', () => {
         });
     });
 
-    it('should return 400 if recruiter uses an invalid or used invite code', async () => {
+    it('should return 400 if recruiter uses an invalid invite code', async () => {
         db.query.mockResolvedValueOnce([[]]); // Mock 1: Email check (empty)
-        db.query.mockResolvedValueOnce([[]]); // Mock 2: Invite code not found or already used
+        db.query.mockResolvedValueOnce([[]]); // Mock 2: Invite code matches no company
 
         const res = await request(app)
             .post('/api/auth/register')
@@ -171,7 +171,7 @@ describe('POST /api/auth/register', () => {
 
 describe('POST /api/auth/login', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        db.query.mockReset(); // same reason as above: no leftover answers between tests
     });
 
     it('should authenticate user with valid credentials and return a JWT (200 OK)', async () => {
