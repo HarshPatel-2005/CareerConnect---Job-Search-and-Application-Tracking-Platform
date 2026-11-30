@@ -44,4 +44,4 @@ Below is a table that outlines the features and the team members responsible for
 | AI Feature & ESLint Setup | Lucas |
 |  | Joelle |
 |  | Maz |
-|  | Harsh |
+| Recruiter Dashboard Finalization & Recruiter Invite Feature | Harsh |
