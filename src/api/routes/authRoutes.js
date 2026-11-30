@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { registerUser, loginUser, generateDebugInviteCode } = require("../controllers/authController");
+const { registerUser, loginUser } = require("../controllers/authController");
 const { authenticateToken } = require('../middleware/authMiddleware');
 const db = require('../../config/db');
 
@@ -17,8 +17,5 @@ router.post("/register", registerUser);
 
 // POST /api/auth/login
 router.post("/login", loginUser);
-
-// POST /api/auth/debug/generate-invite
-router.post("/debug/generate-invite", generateDebugInviteCode);
 
 module.exports = router;
