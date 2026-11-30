@@ -1,8 +1,7 @@
 const bcrypt = require('bcrypt');
-const crypto = require('crypto');
 const { generateToken } = require('../utils/jwt');
 const db = require('../../config/db');
-const { findCompanyByInviteCode } = require('./inviteController');   // CHANGED: new helper
+const { findCompanyByInviteCode } = require('./inviteController');
 
 async function registerUser(req, res) {
     try {
@@ -24,12 +23,12 @@ async function registerUser(req, res) {
         const passwordHash = await bcrypt.hash(password, saltRounds);
 
         let companyId = null;
-        let createdCompany = false;   // CHANGED: true when this user is creating the company (they become the owner)
+        let createdCompany = false;   // true when this user is creating the company (they become the owner)
 
         // Handle recruiter registration
         if (role === 'recruiter') {
             if (invite_code && String(invite_code).trim()) {
-                // CHANGED: join an existing company with its single invite code.
+                // Join an existing company with its single invite code.
                 // The code is reusable, so nothing is marked as used.
                 companyId = await findCompanyByInviteCode(db, invite_code);
 
@@ -64,7 +63,7 @@ async function registerUser(req, res) {
             [full_name, email, passwordHash, role, companyId]
         );
 
-        // CHANGED: the person who created the company is its owner (shown as CEO)
+        // The person who created the company is its owner (shown as CEO)
         if (createdCompany) {
             await db.query('UPDATE companies SET owner_id = ? WHERE id = ?', [newUser.insertId, companyId]);
         }
@@ -158,41 +157,7 @@ async function loginUser(req, res) {
     }
 }
 
-
-// CHANGED: debug helper now sets the company's single invite code
-// (the company_invites table is no longer used).
-async function generateDebugInviteCode(req, res) {
-    try {
-        const { company_id } = req.body;
-
-        if (!company_id) {
-            return res.status(400).json({ error: 'Please provide a company_id' });
-        }
-
-        // Random 8-character alphanumeric invite code
-        const inviteCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-
-        const [result] = await db.query(
-            'UPDATE companies SET invite_code = ? WHERE id = ?',
-            [inviteCode, company_id]
-        );
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ error: 'Company not found' });
-        }
-
-        res.status(201).json({
-            message: 'Invite code set successfully',
-            company_id: company_id,
-            invite_code: inviteCode
-        });
-    } catch (error) {
-        console.error('Error generating invite code:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-}
-
 module.exports = {
     registerUser,
-    loginUser,
-    generateDebugInviteCode
+    loginUser
 };
