@@ -156,3 +156,57 @@ Decisions:
 
 - Everyone was up to date with their features
 - We discussed merging the files, filling our contribution logs, etc.
+
+Sprint #4:
+
+Meeting Minutes #11
+
+Attendance: Joelle, Lucas, Harsh, Maz
+
+Discussions:
+
+- Deciding Sprint 4 tasks
+
+Decisions:
+
+- Each member chose their feature for the sprint
+- We agreed on the objectives and deliverables for the Sprint 4 plan
+
+Meeting Minutes #12
+
+Attendance: Joelle, Lucas, Harsh, Maz
+
+Discussions:
+
+- Checkup on progress
+
+Decisions:
+
+- Everyone shared the status of their features
+- We discussed any blockers and fixes needed
+
+Meeting Minutes #13
+
+Attendance: Joelle, Lucas, Harsh, Maz
+
+Discussions:
+
+- Checkup on progress
+
+Decisions:
+
+- Everyone gave an update on their features
+- We discussed remaining bugs and what was left to test
+
+Meeting Minutes #14
+
+Attendance: Joelle, Lucas, Harsh, Maz
+
+Discussions:
+
+- Finalization
+
+Decisions:
+
+- Everyone was up to date with their features
+- We discussed merging the files, filling our contribution logs, etc.
