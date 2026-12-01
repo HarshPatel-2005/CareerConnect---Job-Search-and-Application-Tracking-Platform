@@ -30,6 +30,6 @@ The primary objective of Sprint 4 was to complete all remaining work from the pr
 ## 5. Team Contributions Summary
 
 - Lucas: Finished the AI feature implementation, added ESLint configuration, and integrated it into the CI pipeline.
-- Joelle: 
+- Joelle: Identified and fixed the database migration bug involving duplicate foreign key constraints, implemented three automated regression tests, verified data preservation for an existing user account, and validated the fix through ESLint, Jest, and GitHub Actions. All 276 automated tests and both CI checks passed.
 - Harsh: Finalized the recruiter dashboard and the optional recruiter invite feature, wrote the acceptance tests for US-03 and US-16, and debugged and tested the recruiter-side features.
 - Maz: 
