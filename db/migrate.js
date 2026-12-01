@@ -7,9 +7,27 @@ async function migrate() {
     // databases or removing existing records. The schema contains no SQL routines.
     const schema = fs.readFileSync(path.join(__dirname, 'init.sql'), 'utf8')
         .replace(/^CREATE DATABASE.*;\r?\n/m, '').replace(/^USE .*;\r?\n/m, '');
+    
     for (const statement of schema.split(';').filter(sql => sql.trim())) {
+        // Avoid recreating an existing foreign key during migration.
+        if (/^\s*ALTER TABLE companies\s+ADD CONSTRAINT fk_companies_owner\b/i.test(statement)) {
+            const [constraints] = await db.query(`
+                SELECT CONSTRAINT_NAME
+                FROM information_schema.TABLE_CONSTRAINTS
+                WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = 'companies'
+                AND CONSTRAINT_NAME = 'fk_companies_owner'
+                AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+            `);
+
+            if (constraints.length > 0) {
+                continue;
+            }
+        }
+
         await db.query(statement);
     }
+
     // CREATE TABLE IF NOT EXISTS does not upgrade existing user tables.
     const [userColumns] = await db.query('SHOW COLUMNS FROM users');
     if (!userColumns.some(column => column.Field === 'summary')) {
@@ -39,7 +57,13 @@ async function migrate() {
     console.log('Profile, applications, saved jobs, and notifications schemas are ready. Existing records were preserved.');
 }
 
-migrate().catch(error => {
-    console.error('Migration failed:', error.message);
-    process.exitCode = 1;
-}).finally(() => db.end());
+if (require.main === module) {
+    migrate().catch(error => {
+        console.error('Migration failed:', error.message);
+        process.exitCode = 1;
+    }).finally(() => db.end());
+}
+
+module.exports = { migrate };
+
+
