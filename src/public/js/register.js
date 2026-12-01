@@ -91,11 +91,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(data.error || 'Registration failed');
             }
 
-            showMessage('Registration successful! You can now log in.', 'success');
+            // Save JWT and user details to sessionStorage
+            if (data.token && data.user) {
+                CareerConnect.saveSession(data);
+            }
+
+            showMessage('Registration successful! Redirecting...', 'success');
             form.reset();
 
             document.querySelector('input[value="job_seeker"]').checked = true;
             recruiterSection.classList.add('hidden');
+
+            // Redirect to profile page
+            setTimeout(() => {
+                window.location.href = CareerConnect.destination();
+            }, 1000); // 1 second delay for user to read the message
         } catch (error) {
             showMessage(error.message, 'error');
         } finally {

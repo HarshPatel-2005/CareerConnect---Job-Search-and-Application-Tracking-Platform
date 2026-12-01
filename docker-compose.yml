@@ -12,5 +12,41 @@ services:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
       - mysql_data:/var/lib/mysql
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama_sidecar
+    ports:
+      - 11434:11434
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        ollama serve &
+        SERVER_PID=$$!
+
+        until ollama list > /dev/null 2>&1; do
+          sleep 1
+        done
+
+        if ! ollama list | grep -q "qwen2.5:3b-instruct"; then
+          echo "Model qwen2.5:3b-instruct not found. Downloading..."
+          ollama pull qwen2.5:3b-instruct
+        else
+          echo "Model qwen2.5:3b-instruct already downloaded."
+        fi
+
+        wait "$$SERVER_PID"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list | grep -q qwen2.5:3b-instruct"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10m
+    restart: unless-stopped
+
 volumes:
   mysql_data:
+    name: career_connect_db_data
+  ollama_data:

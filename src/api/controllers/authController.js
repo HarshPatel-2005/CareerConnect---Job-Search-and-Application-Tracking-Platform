@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
-const crypto = require('crypto');
+const { generateToken } = require('../utils/jwt');
 const db = require('../../config/db');
+const { findCompanyByInviteCode } = require('./inviteController');
 
 async function registerUser(req, res) {
     try {
@@ -22,26 +23,21 @@ async function registerUser(req, res) {
         const passwordHash = await bcrypt.hash(password, saltRounds);
 
         let companyId = null;
-        let usedInviteCode = null;
+        let createdCompany = false;   // true when this user is creating the company (they become the owner)
 
         // Handle recruiter registration
         if (role === 'recruiter') {
-            if (invite_code) {
-                // Join existing company via invite code
-                const [invites] = await db.query(
-                    'SELECT company_id FROM company_invites WHERE code = ? AND is_used = FALSE', 
-                    [invite_code]
-                );
+            if (invite_code && String(invite_code).trim()) {
+                // Join an existing company with its single invite code.
+                // The code is reusable, so nothing is marked as used.
+                companyId = await findCompanyByInviteCode(db, invite_code);
 
-                if (invites.length === 0) {
+                if (!companyId) {
                     return res.status(400).json({ error: 'Invalid invite code' });
                 }
-
-                companyId = invites[0].company_id;
-                usedInviteCode = invite_code;
             } else if (company_name) {
                 const [existingCompanies] = await db.query(
-                    'SELECT id FROM companies WHERE name = ?', 
+                    'SELECT id FROM companies WHERE name = ?',
                     [company_name]
                 );
 
@@ -51,10 +47,11 @@ async function registerUser(req, res) {
 
                 const [newCompany] = await db.query(
                     'INSERT INTO companies (name) VALUES (?)',
-                    [company_name] 
+                    [company_name]
                 );
 
                 companyId = newCompany.insertId;
+                createdCompany = true;
             } else {
                 return res.status(400).json({ error: 'Recruiters must provide either a company name or an invite code' });
             }
@@ -66,23 +63,31 @@ async function registerUser(req, res) {
             [full_name, email, passwordHash, role, companyId]
         );
 
-        // If they used an invite code, mark it as used
-        if (usedInviteCode) {
-            await db.query(
-                'UPDATE company_invites SET is_used = TRUE WHERE code = ?',
-                [usedInviteCode]
-            );
+        // The person who created the company is its owner (shown as CEO)
+        if (createdCompany) {
+            await db.query('UPDATE companies SET owner_id = ? WHERE id = ?', [newUser.insertId, companyId]);
         }
+
+        // Generate JWT token for the new user
+        const token = generateToken({
+            id: newUser.insertId,
+            email,
+            role,
+            company_id: companyId
+        });
 
         // Send success response
         const responsePayload = {
             message: 'User registered successfully',
-            userId: newUser.insertId,
+            token,
+            user: {
+                id: newUser.insertId,
+                full_name,
+                email,
+                role,
+                company_id: companyId
+            }
         };
-
-        if (companyId) {
-            responsePayload.companyId = companyId;
-        }
 
         return res.status(201).json(responsePayload);
     } catch (error) {
@@ -129,9 +134,13 @@ async function loginUser(req, res) {
             });
         }
 
+        // Generate JWT token
+        const token = generateToken({ id: user.id, email: user.email, role: user.role, company_id: user.company_id });
+
         // Login successful
         return res.status(200).json({
             message: 'Login successful',
+            token,
             user: {
                 id: user.id,
                 full_name: user.full_name,
@@ -148,37 +157,7 @@ async function loginUser(req, res) {
     }
 }
 
-
-
-async function generateDebugInviteCode(req, res) {
-    try {
-        const { company_id } = req.body;
-
-        if (!company_id) {
-            return res.status(400).json({ error: 'Please provide a company_id' });
-        }
-
-        // Generate a random 8-character alphanumeric invite code
-        const inviteCode = crypto.randomBytes(4).toString('hex').toUpperCase();
-
-        await db.query(
-            'INSERT INTO company_invites (company_id, code, is_used) VALUES (?, ?, FALSE)',
-            [company_id, inviteCode]
-        );
-
-        res.status(201).json({ 
-            message: 'Invite code generated successfully', 
-            company_id: company_id,
-            invite_code: inviteCode 
-        });
-    } catch (error) {
-        console.error('Error generating invite code:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-}
-
 module.exports = {
     registerUser,
-    loginUser,
-    generateDebugInviteCode
+    loginUser
 };

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/js/site.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job details | CareerConnect</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/pages/jobs.css">
+    <script src="/js/job-saves.js" defer></script>
+    <script src="/js/job-details.js" defer></script>
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+    <header class="page-header"><div class="page-header__inner">
+        <a href="/" class="brand">CareerConnect</a>
+        <a href="/job-search.html">Browse jobs</a>
+    </div></header>
+    <main class="jobs-shell">
+        <p id="message" role="status" aria-live="polite">Loading job…</p>
+        <article id="job" hidden>
+            <p id="company"></p>
+            <h1 id="title"></h1>
+            <p id="location"></p>
+            <p id="job-meta"></p>
+            <p id="deadline"></p>
+            <div id="save-job-action"></div>
+            <p id="save-message" aria-live="polite"></p>
+            <h2>About the role</h2>
+            <p id="description" class="job-description"></p>
+        </article>
+        <section id="apply-panel" class="job-card" hidden aria-labelledby="apply-heading">
+            <h2 id="apply-heading">Apply with a saved resume</h2>
+            <p>Your profile and selected resume will be included. No need to enter your information again.</p>
+            <form id="apply-form" hidden>
+                <label for="resume">Choose your resume</label>
+                <select id="resume" name="resume_id" required></select>
+                <div class="form-row">
+                    <button class="btn-primary" id="apply-button" type="submit">Submit application</button>
+                    <button class="btn-secondary" id="feedback-button" type="button">Get AI Feedback</button>
+                </div>
+            </form>
+            <p><a id="manage-resumes" href="/resumes.html">Manage saved resumes</a></p>
+            <button type="button" id="refresh-resumes">Refresh resume list</button>
+        </section>
+    </main>
+
+    <div class="modal hidden" id="feedback-modal" aria-modal="true">
+        <div class="card">
+
+            <div id="feedback-processing" class="hidden">
+                <div class="card-row">
+                    <h1 class="card-title">Generating feedback...</h1>
+                </div>
+
+                <div class="card-row">
+                    <div class="loader">
+                        <div class="loader-dot"></div>
+                        <div class="loader-dot"></div>
+                        <div class="loader-dot"></div>
+                    </div>
+                </div>
+
+                <div class="card-row">
+                    <p class="card-field-value">Please wait a moment, we are generating feedback from your resume and profile...<br>This may take a few seconds depending on the length of your resume and profile.</p>
+                </div>
+            </div>
+
+
+            <div id="feedback-content" class="hidden">
+                <div class="card-row">
+                    <h1 class="card-title">AI Feedback</h1>
+                    <span class="card-row-end ai-badge">AI Generated Content</span>
+                </div>
+                
+                <div class="card-row">
+                    <h2>Missing Skills:</h2>
+                </div>
+                <div class="card-row-vertical" id="feedback-missing-skills"></div>
+                
+                <div class="card-row">
+                    <h2>Strengths:</h2>
+                </div>
+                <div class="card-row-vertical" id="feedback-strengths"></div>
+
+                <div class="card-row">
+                    <h2>Suggestions:</h2>
+                </div>
+                <div class="card-row-vertical" id="feedback-suggestions"></div>
+            </div>
+
+            <button type="button" id="feedback-close" class="btn-secondary">Close</button>
+        </div>
+    </div>
+</body>
+</html>

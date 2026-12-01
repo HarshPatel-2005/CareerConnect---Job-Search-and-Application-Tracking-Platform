@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/js/site.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Connect – Recruiter</title>
+<link rel="stylesheet" href="css/recruiter-dashboard.css">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="#">Career Connect<small>for recruiters</small></a>
+        <nav class="topnav" aria-label="Main">
+            <a class="active" href="recruiter-dashboard.html">Dashboard</a>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <!-- ================= SUB NAV ================= -->
+    <div class="subnav">
+        <nav class="tabs" aria-label="Sections">
+            <a class="active" href="recruiter-dashboard.html">Jobs</a>
+            <a href="archived-jobs.html">Archived</a>
+            <a href="candidates-dashboard.html">Candidates</a>
+            <a href="invite.html">Invite</a>
+        </nav>
+        <div class="subnav-actions">
+            <a class="btn" href="job-posting.html">Post a job</a>
+        </div>
+    </div>
+
+    <!-- ================= FILTER BOX ================= -->
+    <div class="section-head">
+        <h1>Your job postings</h1>
+        <span class="count" id="count">(0)</span>
+    </div>
+
+    <p id="dashboard-message" class="page-message" role="status" aria-live="polite"></p>
+    <section class="filters" aria-label="Filter jobs">
+        <div class="filter-row">
+            <div class="field">
+                <label for="q">Job title</label>
+                <input type="text" id="q" placeholder="Search job titles…">
+            </div>
+            <div class="field">
+                <label for="loc">Location</label>
+                <input type="text" id="loc" placeholder="Search locations…">
+            </div>
+
+            <!-- NEW: JOB STATUS FILTER. The empty value means "no filter". -->
+            <div class="field">
+                <label for="status-filter">Job status</label>
+                <select id="status-filter">
+                    <option value="">All statuses</option>
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                </select>
+            </div>
+
+            <!-- SORT BY: write your own options here. -->
+            <div class="field">
+                <label for="sort">Sort by</label>
+                <select id="sort">
+                    <option value="date">Posting date</option>
+                    <option value="title">Job title</option>
+                    <!-- add your own: <option value="your-value">Your label</option> -->
+                </select>
+            </div>
+
+            <!-- ORDER: write your own options here. -->
+            <div class="field">
+                <label for="order">Order</label>
+                <select id="order">
+                    <option value="desc">Descending</option>
+                    <option value="asc">Ascending</option>
+                    <!-- add your own: <option value="your-value">Your label</option> -->
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= JOBS ================= -->
+    <section class="jobs" aria-label="Jobs">
+        <div class="jobs-scroll">
+            <div class="row head">
+                <span><input type="checkbox" id="all" aria-label="Select all jobs"></span>
+                <span>Job title</span>
+                <span>Candidates</span>
+                <span>Job status</span>
+                <span>Action</span>
+            </div>
+
+            <div id="list">
+                <!--Filled from the database-->
+            </div>
+
+            <div class="empty-state" id="empty" hidden>No jobs match these filters. Clear a filter to see more.</div>
+        </div>
+    </section>
+
+
+    <footer>
+        <span>© 2026 Career Connect</span>
+        <span>Privacy · Terms · Contact</span>
+    </footer>
+</main>
+
+<script src="js/recruiter-dashboard.js"></script>
+</body>
+</html>
