@@ -49,7 +49,7 @@ describe('GET /api/candidates/job/:id', () => {
         full_name: 'Sam Seeker', email: 'sam@example.com'
     };
 
-    it('returns 401 when no token is sent', async () => {
+    it('returns 401 when no token is sent', async () => { // Request is rejected if no token
         const res = await request(app).get('/api/candidates/job/5');
 
         expect(res.statusCode).toBe(401);
@@ -63,11 +63,11 @@ describe('GET /api/candidates/job/:id', () => {
             .get('/api/candidates/job/5')
             .set('Authorization', `Bearer ${token}`);
 
-        expect(res.statusCode).toBe(403);
+        expect(res.statusCode).toBe(403); // returns 403 if the token is wrong -> Not allowed
         expect(db.query).not.toHaveBeenCalled();
     });
 
-    it('returns 403 for a job_seeker token', async () => {
+    it('returns 403 for a job_seeker token', async () => { // Job seekers should not be allowed to view candidates -> wrong role -> return 403 (not allowed)
         const token = createToken({ role: 'job_seeker', company_id: null });
 
         const res = await request(app)
@@ -91,7 +91,7 @@ describe('GET /api/candidates/job/:id', () => {
         expect(db.query.mock.calls[0][1]).toEqual(['5', 7]);
     });
 
-    it('returns 404 when the job belongs to another company or does not exist', async () => {
+    it('returns 404 when the job belongs to another company or does not exist', async () => { // Lookup finds nothing -> Job not found -> candidates were never fetched -> return 404 (not found)
         const token = createToken();
         db.query.mockResolvedValueOnce([[]]);
 
@@ -104,7 +104,7 @@ describe('GET /api/candidates/job/:id', () => {
         expect(db.query).toHaveBeenCalledTimes(1);   // applicants are never queried
     });
 
-    it('returns the job and its applicants with an ISO applied_at date (200 OK)', async () => {
+    it('returns the job and its applicants with an ISO applied_at date (200 OK)', async () => { // Fake db returns one job and one applicant
         const token = createToken();
         db.query
             .mockResolvedValueOnce([[{ id: 5, title: 'Developer' }]])
@@ -114,16 +114,16 @@ describe('GET /api/candidates/job/:id', () => {
             .get('/api/candidates/job/5')
             .set('Authorization', `Bearer ${token}`);
 
-        expect(res.statusCode).toBe(200);
+        expect(res.statusCode).toBe(200); // Returns that the job is found and an applicant is found
         expect(res.body.job).toEqual({ id: 5, title: 'Developer' });
         expect(res.body.applications).toHaveLength(1);
         expect(res.body.applications[0]).toMatchObject({
             id: 12, full_name: 'Sam Seeker', email: 'sam@example.com', status: 'applied',
-            applied_at: '2026-10-26T01:00:00.000Z'
+            applied_at: '2026-10-26T01:00:00.000Z' // Matches 
         });
     });
 
-    it('returns an empty list when nobody has applied', async () => {
+    it('returns an empty list when nobody has applied', async () => { // Job exists but no applicants
         const token = createToken();
         db.query.mockResolvedValueOnce([[{ id: 5, title: 'Developer' }]]).mockResolvedValueOnce([[]]);
 
@@ -135,7 +135,7 @@ describe('GET /api/candidates/job/:id', () => {
         expect(res.body.applications).toEqual([]);
     });
 
-    it('returns 500 when the database fails', async () => {
+    it('returns 500 when the database fails', async () => { // Database failed
         const token = createToken();
         const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
         db.query.mockRejectedValueOnce(new Error('DB down'));
@@ -162,21 +162,21 @@ describe('PATCH /api/candidates/:id/status', () => {
 
     const countsRow = { total: 2, awaiting: 1, reviewed: 0, contacting: 0, hired: 1 };
 
-    it('returns 401 when no token is sent', async () => {
+    it('returns 401 when no token is sent', async () => { // Token is not sent -> Unauthorized request -> Return 401
         const res = await request(app).patch('/api/candidates/12/status').send({ status: 'offered' });
 
         expect(res.statusCode).toBe(401);
         expect(db.getConnection).not.toHaveBeenCalled();
     });
 
-    it('returns 403 for a job_seeker token', async () => {
+    it('returns 403 for a job_seeker token', async () => { // Job seekers shouldn't be allowed -> Return 403
         const res = await patch('offered', createToken({ role: 'job_seeker', company_id: null }));
 
         expect(res.statusCode).toBe(403);
         expect(db.getConnection).not.toHaveBeenCalled();
     });
 
-    it('returns 400 for an invalid status and never opens a connection', async () => {
+    it('returns 400 for an invalid status and never opens a connection', async () => { // hired status does not exist -> return 400
         const res = await patch('hired');   // not one of the allowed statuses
 
         expect(res.statusCode).toBe(400);
@@ -184,7 +184,7 @@ describe('PATCH /api/candidates/:id/status', () => {
         expect(db.getConnection).not.toHaveBeenCalled();
     });
 
-    it('returns 404 when the application belongs to another company', async () => {
+    it('returns 404 when the application belongs to another company', async () => { // Application belongs to another company -> return 404
         connection.query.mockResolvedValueOnce([[]]);
 
         const res = await patch('offered');
@@ -203,7 +203,7 @@ describe('PATCH /api/candidates/:id/status', () => {
         expect(connection.query.mock.calls[0][1]).toEqual(['12', 7]);
     });
 
-    it('does not close the job while openings remain', async () => {
+    it('does not close the job while openings remain', async () => { // Job has 2 openings -> 1 is offered -> should not close the job
         connection.query
             .mockResolvedValueOnce([[{ job_id: 5 }]])          // find application
             .mockResolvedValueOnce([[{ openings: 2 }]])        // lock job
@@ -221,7 +221,9 @@ describe('PATCH /api/candidates/:id/status', () => {
         expect(connection.release).toHaveBeenCalledTimes(1);
     });
 
-    it('closes the job and rejects the other pending applications when openings are filled', async () => {
+    it('closes the job and rejects the other pending applications when openings are filled', async () => { // Job has 1 opening -> 1 is offered ->
+                                                                                                            // job gets closed -> 2 others get auto rejected -> query is ran to reject others if not "offered" or
+                                                                                                        // "rejected" -> response should say job_closed: true
         connection.query
             .mockResolvedValueOnce([[{ job_id: 5 }]])          // find application
             .mockResolvedValueOnce([[{ openings: 1 }]])        // lock job
@@ -243,7 +245,7 @@ describe('PATCH /api/candidates/:id/status', () => {
         expect(connection.commit).toHaveBeenCalledTimes(1);
     });
 
-    it('does not check openings when the new status is not "offered"', async () => {
+    it('does not check openings when the new status is not "offered"', async () => { 
         connection.query
             .mockResolvedValueOnce([[{ job_id: 5 }]])          // find application
             .mockResolvedValueOnce([[{ openings: 1 }]])        // lock job
@@ -258,7 +260,7 @@ describe('PATCH /api/candidates/:id/status', () => {
         expect(connection.query.mock.calls.some(([sql]) => sql.includes('COUNT(*) AS n'))).toBe(false);
     });
 
-    it('rolls back and returns 500 when a query fails mid-transaction', async () => {
+    it('rolls back and returns 500 when a query fails mid-transaction', async () => { // Rolls back on mid-way failure -> response should be 500
         const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
         connection.query
             .mockResolvedValueOnce([[{ job_id: 5 }]])
