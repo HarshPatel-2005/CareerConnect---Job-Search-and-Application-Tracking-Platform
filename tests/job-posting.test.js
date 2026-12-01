@@ -62,14 +62,14 @@ describe('Job posting routes', () => {
             ['PUT', 'put', '/api/recruiter/jobs/5']
         ];
 
-        it.each(routes)('%s returns 401 when no token is sent', async (label, method, url) => {
+        it.each(routes)('%s returns 401 when no token is sent', async (label, method, url) => { // No token -> return 401
             const res = await request(app)[method](url).send(validBody);
 
             expect(res.statusCode).toBe(401);
             expect(db.query).not.toHaveBeenCalled();
         });
 
-        it.each(routes)('%s returns 403 for a token with the wrong secret', async (label, method, url) => {
+        it.each(routes)('%s returns 403 for a token with the wrong secret', async (label, method, url) => { // Wrong token -> return 403
             const token = createToken({}, { secret: 'wrong_secret' });
 
             const res = await request(app)[method](url)
@@ -80,7 +80,7 @@ describe('Job posting routes', () => {
             expect(db.query).not.toHaveBeenCalled();
         });
 
-        it.each(routes)('%s returns 403 for an expired token', async (label, method, url) => {
+        it.each(routes)('%s returns 403 for an expired token', async (label, method, url) => { // Expired token -> return 403
             const token = createToken({}, { expiresIn: '-1s' });
 
             const res = await request(app)[method](url)
@@ -102,7 +102,7 @@ describe('Job posting routes', () => {
             ['PUT', 'put', '/api/recruiter/jobs/5']
         ];
 
-        it.each(routes)('%s returns 403 for a job_seeker token', async (label, method, url) => {
+        it.each(routes)('%s returns 403 for a job_seeker token', async (label, method, url) => { // Job posting requires recruiter role -> if seeker -> return 403
             const token = createToken({ role: 'job_seeker', company_id: null });
 
             const res = await request(app)[method](url)
@@ -114,7 +114,7 @@ describe('Job posting routes', () => {
             expect(db.query).not.toHaveBeenCalled();
         });
 
-        it.each(routes)('%s returns 403 for a recruiter with no company_id', async (label, method, url) => {
+        it.each(routes)('%s returns 403 for a recruiter with no company_id', async (label, method, url) => { // Job posting requires company -> recruiter with no company -> return 403
             const token = createToken({ company_id: undefined });
 
             const res = await request(app)[method](url)
@@ -130,7 +130,7 @@ describe('Job posting routes', () => {
     // ------------------------------------------------------------------
     // GET /api/recruiter/jobs/:id
     // ------------------------------------------------------------------
-    describe('GET /api/recruiter/jobs/:id', () => {
+    describe('GET /api/recruiter/jobs/:id', () => { // returns the job -> return 200
         it('returns the job (200 OK)', async () => {
             const token = createToken();
             db.query.mockResolvedValueOnce([[savedJob]]);
@@ -158,7 +158,7 @@ describe('Job posting routes', () => {
             );
         });
 
-        it('returns 404 when no row matches (missing job, or another company)', async () => {
+        it('returns 404 when no row matches (missing job, or another company)', async () => { // Rows don't match, job is missing/belongs to another company -> return 404
             const token = createToken();
             db.query.mockResolvedValueOnce([[]]);
 
@@ -170,7 +170,7 @@ describe('Job posting routes', () => {
             expect(res.body).toEqual({ error: 'Job not found' });
         });
 
-        it('returns 500 when the database fails', async () => {
+        it('returns 500 when the database fails', async () => { // Database failed -> return 500
             const token = createToken();
             const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
             db.query.mockRejectedValueOnce(new Error('DB down'));
@@ -189,7 +189,7 @@ describe('Job posting routes', () => {
     // POST /api/recruiter/jobs
     // ------------------------------------------------------------------
     describe('POST /api/recruiter/jobs', () => {
-        it('creates the job and returns its new id (201 Created)', async () => {
+        it('creates the job and returns its new id (201 Created)', async () => { // returns 201 -> job created with id 99
             const token = createToken();
             db.query.mockResolvedValueOnce([{ insertId: 99 }]);
 
@@ -253,7 +253,7 @@ describe('Job posting routes', () => {
             );
         });
 
-        it.each([
+        it.each([ // 9 cases, each input bad form -> return 400
             ['title is missing',        { title: '' },            /title and location/i],
             ['title is only spaces',    { title: '   ' },         /title and location/i],
             ['location is missing',     { location: '' },         /title and location/i],
@@ -276,7 +276,7 @@ describe('Job posting routes', () => {
             expect(db.query).not.toHaveBeenCalled();
         });
 
-        it.each(['full_time', 'part_time', 'contract', 'temporary', 'internship', 'co_op'])(
+        it.each(['full_time', 'part_time', 'contract', 'temporary', 'internship', 'co_op'])( // accept 6 job types -> return 201
             'accepts job_type "%s"',
             async (jobType) => {
                 const token = createToken();
@@ -311,7 +311,7 @@ describe('Job posting routes', () => {
     // PUT /api/recruiter/jobs/:id
     // ------------------------------------------------------------------
     describe('PUT /api/recruiter/jobs/:id', () => {
-        it('updates the job (200 OK)', async () => {
+        it('updates the job (200 OK)', async () => { // Job updated -> return 200
             const token = createToken();
             db.query.mockResolvedValueOnce([{ affectedRows: 1 }]);
 
@@ -340,7 +340,7 @@ describe('Job posting routes', () => {
             );
         });
 
-        it('returns 404 when nothing was updated (missing job, or another company)', async () => {
+        it('returns 404 when nothing was updated (missing job, or another company)', async () => { // Nothing updated -> return 404
             const token = createToken();
             db.query.mockResolvedValueOnce([{ affectedRows: 0 }]);
 
@@ -353,7 +353,7 @@ describe('Job posting routes', () => {
             expect(res.body).toEqual({ error: 'Job not found' });
         });
 
-        it('returns 400 for invalid data and never touches the database', async () => {
+        it('returns 400 for invalid data and never touches the database', async () => { // Invalid data -> return 400
             const token = createToken();
 
             const res = await request(app)
@@ -366,7 +366,7 @@ describe('Job posting routes', () => {
             expect(db.query).not.toHaveBeenCalled();
         });
 
-        it('returns 500 when the database fails', async () => {
+        it('returns 500 when the database fails', async () => { // Database failed -> return 500
             const token = createToken();
             const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
             db.query.mockRejectedValueOnce(new Error('DB down'));
