@@ -42,6 +42,6 @@ Below is a table that outlines the features and the team members responsible for
 | Feature | Team Member |
 | - | - |
 | AI Feature & ESLint Setup | Lucas |
-|  | Joelle |
+| Database Migration Bug Fix & Automated Regression Testing | Joelle |
 |  | Maz |
 | Recruiter Dashboard Finalization & Recruiter Invite Feature | Harsh |
