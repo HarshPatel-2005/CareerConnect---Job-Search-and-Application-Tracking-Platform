@@ -32,4 +32,4 @@ The primary objective of Sprint 4 was to complete all remaining work from the pr
 - Lucas: Finished the AI feature implementation, added ESLint configuration, and integrated it into the CI pipeline.
 - Joelle: Identified and fixed the database migration bug involving duplicate foreign key constraints, implemented three automated regression tests, verified data preservation for an existing user account, and validated the fix through ESLint, Jest, and GitHub Actions. All 276 automated tests and both CI checks passed.
 - Harsh: Finalized the recruiter dashboard and the optional recruiter invite feature, wrote the acceptance tests for US-03 and US-16, and debugged and tested the recruiter-side features.
-- Maz: 
+- Maz:  Fixed deadline reminders being generated for archived jobs, added regression coverage for archived postings, and updated database migrations to add missing archive columns to existing databases. Documented the fixes and validation in the Sprint 4 AI usage and contribution

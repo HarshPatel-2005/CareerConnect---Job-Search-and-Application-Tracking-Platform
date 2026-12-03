@@ -43,5 +43,5 @@ Below is a table that outlines the features and the team members responsible for
 | - | - |
 | AI Feature & ESLint Setup | Lucas |
 | Database Migration Bug Fix & Automated Regression Testing | Joelle |
-|  | Maz |
+| Deadline reminders being generated for archived jobs | Maz |
 | Recruiter Dashboard Finalization & Recruiter Invite Feature | Harsh |
