@@ -80,7 +80,7 @@ test('returns 404 for an unknown posting', async () => { // Job doesn't exist ->
     expect(result.status).toBe(404);
     expect(db.query).toHaveBeenCalledTimes(1);
 });
-test('returns 500 when the database fails', async () => {
+test('returns 500 when the database fails', async () => { // Database fails
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     db.query.mockRejectedValueOnce(new Error('Database unavailable'));
     const result = await patch();
