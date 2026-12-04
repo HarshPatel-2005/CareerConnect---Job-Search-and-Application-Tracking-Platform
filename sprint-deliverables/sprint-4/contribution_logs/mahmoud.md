@@ -1,54 +1,63 @@
-# Individual Contribution Log - Sprint 2
+# Individual Contribution Log - Sprint 4
 
 **Name:** Mahmoud Maz (40328977)
 
-**Repository**: [CareerConnect Repository](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform)
+**Repository:** [CareerConnect Repository](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform)
 
 ---
 
 ## 1. Summary of Contributions
 
-During Sprint 3, I took primary responsability of the notification and reminders feature with a focus on keeping job seekers informed as soon as there are any changes on their applications and for any deadlines :
+During Sprint 4, I focused on improving the reliability of **US-09: Saved jobs and deadline reminders**, which was originally implemented in Sprint 3:
 
-- Developped the in-app notification system to inform people of their applicaton status changes like hiring decisions
-- Worked on automated reminder functionality for upcoming job application deadlines
-- Developped the notification dashboard to allow users to access important updates directly within the plateform 
-- Used AI for debugging code
+- **Archived Job Reminder Fix:** Updated reminder generation to exclude archived postings, including postings whose status remains open after archiving.
+- **Database Migration Compatibility:** Updated the migration script to add missing `archived` and `archived_at` columns to existing job databases. The migration checks existing columns before adding them.
 
 ---
 
 ## 2. Activity & Time Log
 
 
-| **Task 1: Implement the saved jobs endpoints and UI toggle** | Developped notification functionality that alerts job seekers when recruiters update their application status | (2 hrs) | [**PR #65**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/pull/65), Issues [#59](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/59)
-| **Task 2: Implement a scheduled job that generates deadline notifications.** | Worked on reminder logic to notify users when deadlines are approaching and when upcoming interviews are near to help avoid missing it accidently (3 hrs) | [**PR #65**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/pull/65), Issue [#60](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/60) |
-| **Task 3: Build the notification center in the UI.** | Developped an in-app interface to help organize and show the latest notification with both timestamp and description | (3 hrs) | [**PR #65**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/pull/65), Issues [#61](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/61)
+| **Archived Job Reminder Fix** |  [Commit 7085a6f](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/commit/7085a6fd41922f31c75f9a563694dc20717dcc38), [US-09 #10](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/10) |
+| **Regression Testing** | Added fixtures and assertions for saving an archived job and archiving a saved job before its deadline enters the reminder window. | Not recorded | [Reminder integration tests](../../../tests/integration/reminders.mysql.js), commit `7085a6f` |
+| **Database Migration Fix** | [Commit f7bc018](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/commit/f7bc018bcbdc88888591c07dec38afcbdec5afa7) |
+| **Validation and Documentation** | Documented manual migration checks and prepared the Sprint 4 AI usage and contribution logs. | Not recorded | [Sprint 4 AI usage log](../../../AI-Log/mahmoud/Sprint4.txt), this contribution log |
 
-
-**Time Spent:** 9 hours
+**Total Time Spent:** Not recorded; actual hours still need to be entered.
 
 ---
 
 ## 3. Key Links to Artifacts
 
-### Pull Requests
+### Sprint 4 Fix Commits
 
-- [**PR #65**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/pull/80): 
+- [Commit 7085a6f - Exclude archived jobs from deadline reminders](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/commit/7085a6fd41922f31c75f9a563694dc20717dcc38): Updated reminder eligibility and added archived-job regression coverage on November 19, 2026.
+- [Commit f7bc018 - Migrate archive columns for existing job databases](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/commit/f7bc018bcbdc88888591c07dec38afcbdec5afa7): Added migration support for missing archive fields on November 19, 2026.
 
 ### User Stories & Tasks Completed
 
-- [**US-09**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/10): Main user story
-- [**Task 9.1**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/59): Create applications table linking users, jobs, and resumes 
-- [**Task 9.2**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/60):       Implement the apply endpoint #60
-- [**Task 9.3**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/61): 
-Add the Apply flow to the job details page #61
+- [Issue #10 - US-09: Saved jobs and deadline reminders](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/10): User story supported by these reliability fixes.
+- Corrected reminder eligibility for archived postings.
 
+### Pull Requests
+
+- [PR #87 - Saved jobs and deadline reminders](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/pull/87): Original Sprint 3 implementation. The Sprint 4 fixes are linked separately above by commit.
 
 ### Acceptance Tests Issues
 
-- [**Issue #86**](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/86): `
+- [Issue #86 - US-09 acceptance tests](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/86): Acceptance tests for the original saved jobs and deadline reminder workflow.
 
-**Automated Testing**
 
-- Test file: `tests/applications.test.js`
-- Complete project test suite: 35 tests passed 
+**Automated testing:** The reminder integration script runs with `npm run test:reminders:db`. Its execution result has not been recorded for this log.
+
+### Modified Files
+
+- [src/api/services/deadlineReminders.js](../../../src/api/services/deadlineReminders.js)
+- [tests/integration/reminders.mysql.js](../../../tests/integration/reminders.mysql.js)
+- [db/migrate.js](../../../db/migrate.js)
+
+---
+
+## 4. AI Usage
+
+I used AI assistance to discuss the archive eligibility check, migration compatibility, and relevant validation scenarios. The suggestions and validation notes are documented in my [Sprint 4 AI usage log](../../../AI-Log/mahmoud/Sprint4.txt).

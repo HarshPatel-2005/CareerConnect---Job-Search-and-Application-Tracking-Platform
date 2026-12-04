@@ -1,0 +1,96 @@
+# AI LOG 1 (SPRINT 4)
+
+Task: US-09: Saved jobs and deadline reminders — database migration compatibility
+
+Purpose of the AI: Guidance for ensuring that existing databases support the archive fields required by the deadline reminder feature.
+
+AI-suggested content: Add the missing archived and archived_at columns through the existing database migration, checking whether each column already exists before adding it.
+
+Validation: Reviewed the commit and migration logic. Confirmed that both archive fields are included in the migration and that existing columns are skipped. Database execution results are not recorded in this entry.
+
+Decision: Accepted the suggested migration change.
+
+Reflection: This issue showed why updating the initial database schema alone is insufficient for existing installations. Schema changes also need migration support so that users can update without resetting their databases.
+
+## Prompt
+
+Check whether an existing database supports the archive fields needed by the deadline reminder feature. Update the migration so that missing archive columns are added without deleting existing records or attempting to recreate columns that already exist.
+
+## Response
+
+https://chatgpt.com/c/6b10f8e7-b050-83e9-92d7-94794cdd164c
+
+The change adds these fields to the migration:
+
+1. archived: BOOLEAN NOT NULL DEFAULT FALSE.
+2. archived_at: TIMESTAMP NULL DEFAULT NULL.
+
+The migration reads the existing jobs columns and adds each field only when it is missing. Existing jobs receive an archived value of FALSE and a NULL archive timestamp when these columns are introduced.
+
+This supports the earlier reminder fix, which excludes archived jobs from reminder generation. Verify the migration against an older database, confirm existing records remain intact, and rerun it to check that the columns are not added twice.
+
+## Validation
+
+I verified the AI-suggested solution by:
+
+- Reproducing the original database migration error.
+- Investigating the SQL statement responsible for the error..
+- Successfully executing the database migration multiple times.
+- Confirming that the rest of the functionnality was not impacted
+
+Application record preservation was not independently tested because the local database contained no applications.
+
+## Related GitHub Artifacts
+
+- [Issue #09 – Database migration bug](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/09)
+- [Pull Request #54 – Database migration fix](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/pull/54)
+
+
+
+# AI LOG 2 (SPRINT 4)
+
+Task: US-09: Prevent deadline reminders for archived jobs
+
+Purpose of the AI: Help investigate why archived job postings could still generate deadline reminders.
+
+AI-suggested content: Add an archive check to the reminder query and extend the MySQL integration tests to cover archived postings.
+
+Validation: Suggested checks include saving an already archived job and archiving a saved job before its deadline enters the reminder window. Record actual test results after running these checks.
+
+Decision: Accepted the archive filter and added regression coverage.
+
+Reflection: Reviewing this issue highlighted that a posting’s status and archive flag are separate conditions. Checking only whether a job is open can allow reminders for postings that recruiters have archived.
+
+## Prompt
+
+Review the deadline reminder logic. Could an archived job still generate notifications if its status remains open? Suggest a fix and tests covering immediate and scheduled reminders.
+
+## Response
+
+https://chatgpt.com/c/6b10f95f-0ba8-83e9-b800-04a7e08f3ebc
+
+Add this condition to the reminder query:
+
+AND j.archived = FALSE
+
+Extend the integration tests to cover:
+
+1. Saving an archived, open job whose deadline is within three days. No immediate reminder should be created.
+2. Saving a job and then archiving it before its deadline enters the reminder window. No scheduled reminder should be created.
+3. Confirming that eligible, unarchived jobs continue to receive reminders.
+
+## Validation
+
+I verified the AI-suggested solution by:
+
+- Investigating the missing archive columns in the existing jobs table.
+- Reviewing the migration changes for archived and archived_at.
+- Successfully executing the migration multiple times without duplicate-column errors.
+- Checking that the saved jobs and deadline reminder features continued working.
+
+Application record preservation was not independently tested because the local database contained no applications.
+
+## Related GitHub Artifacts
+
+- [Issue #10 – US-09: Saved jobs and deadline reminders](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/issues/10)
+- [Commit f7bc018 – Migrate archive columns for existing job databases](https://github.com/HarshPatel-2005/CareerConnect---Job-Search-and-Application-Tracking-Platform/commit/f7bc018bcbdc88888591c07dec38afcbdec5afa7)
